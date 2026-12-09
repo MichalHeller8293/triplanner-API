@@ -9,7 +9,7 @@ namespace TripPlanner.Api.Models
         public string Name { get; set; } = string.Empty;
         [MaxLength(50)]
         public string FirstName { get; set; } = string.Empty;
-        [MaxLength (50)]
+        [MaxLength(50)]
         public string LastName { get; set; } = string.Empty;
         [MaxLength(100)]
         public string PasswordHash { get; set; } = string.Empty;
