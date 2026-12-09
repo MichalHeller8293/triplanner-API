@@ -7,10 +7,10 @@ namespace TripPlanner.Api.Models
     {
         public int Id { get; set; }
 
-        [MaxLength(100)]
+        
         public string Name { get; set; } = string.Empty;
 
-        [MaxLength(100)]
+        
         public string Destination { get; set; } = string.Empty;
 
         public DateTime Date { get; set; }
@@ -18,7 +18,6 @@ namespace TripPlanner.Api.Models
         [Range(1, 60)]
         public int DurationDays { get; set; }
 
-        [Precision(10, 2)]
         public decimal Price { get; set; }
 
         public int MaxPeople { get; set; }
