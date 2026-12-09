@@ -9,6 +9,8 @@
         public string PasswordHash { get; set; } = string.Empty;
         public UserRole Role { get; set; }
         public string FullName => $"{FirstName} {LastName}";
+        public List<Booking> Bookings { get; set; } = [];
+
 
     }
 }
