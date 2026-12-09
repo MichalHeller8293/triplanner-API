@@ -1,9 +1,14 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TripPlanner.Api.Models;
 
 namespace TripPlanner.Api.Data
 {
     public class DataContext : DbContext
     {
+        //טבלאות 
+        public DbSet<Trip> Trips { get; set; }
+        public DbSet<Tag> Tags { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder
