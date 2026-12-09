@@ -19,15 +19,23 @@ namespace TripPlanner.Api.Data
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+
+            //user
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Name)
                 .IsUnique();
+
+            modelBuilder.Entity<User>().Property(u => u.Name).HasMaxLength(50);
+            modelBuilder.Entity<User>().Property(u => u.FirstName).HasMaxLength(50);
+            modelBuilder.Entity<User>().Property(u => u.LastName).HasMaxLength(50);
+            modelBuilder.Entity<User>().Property(u => u.PasswordHash).HasMaxLength(100);
 
             modelBuilder.Entity<User>()
              .Property(u => u.Role)
              .HasConversion<string>()
              .HasMaxLength(20);
 
+            //booking
             modelBuilder.Entity<Booking>()
                .Property(b => b.Status)
                .HasConversion<string>()
