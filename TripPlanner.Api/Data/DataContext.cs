@@ -27,6 +27,11 @@ namespace TripPlanner.Api.Data
              .Property(u => u.Role)
              .HasConversion<string>()
              .HasMaxLength(20);
+
+            modelBuilder.Entity<Booking>()
+               .Property(b => b.Status)
+               .HasConversion<string>()
+               .HasMaxLength(20);
         }
     }
 }
