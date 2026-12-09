@@ -22,6 +22,11 @@ namespace TripPlanner.Api.Data
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Name)
                 .IsUnique();
+
+            modelBuilder.Entity<User>()
+             .Property(u => u.Role)
+             .HasConversion<string>()
+             .HasMaxLength(20);
         }
     }
 }
