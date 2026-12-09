@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using TripPlanner.Api.Data;
 using TripPlanner.Api.Dtos;
+using TripPlanner.Api.Models;
 
 namespace TripPlanner.Api.Controllers
 {
@@ -22,20 +23,62 @@ namespace TripPlanner.Api.Controllers
                 .Where(b => b.UserId == userId)
                 .ToList();
 
-            var result = bookings.Select(b => new BookingDto
-            {
-                Id = b.Id,
-                TripId = b.TripId,
-                TripName = b.Trip!.Name,
-                Destination = b.Trip.Destination,
-                TripDate = b.Trip.Date,
-                People = b.People,
-                TotalPrice = b.TotalPrice,
-                Status = b.Status.ToString(),
-                CreatedAt = b.CreatedAt
-            }).ToList();
+            var result = bookings.Select(b => ToDto(b)).ToList();
 
             return Ok(result);
+        }
+
+        // POST: api/bookings
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult<BookingDto> Create([FromBody] BookingCreateDto dto)
+        {
+            using var context = new DataContext();
+
+            bool userExists = context.Users.Any(u => u.Id == dto.UserId);
+            if (!userExists)
+            {
+                return NotFound(new { message = "המשתמש לא נמצא" });
+            }
+
+            var trip = context.Trips.FirstOrDefault(t => t.Id == dto.TripId);
+            if (trip == null)
+            {
+                return NotFound(new { message = "הטיול לא נמצא" });
+            }
+
+            var booking = new Booking
+            {
+                UserId = dto.UserId,
+                Trip = trip,
+                People = dto.People,
+                CreatedAt = DateTime.Now,
+                Status = BookingStatus.Active
+            };
+
+            context.Add(booking);
+            context.SaveChanges();
+
+            return StatusCode(StatusCodes.Status201Created, ToDto(booking));
+        }
+
+        // המרה מהזמנה ל-DTO. משמשת את כל הפעולות, כדי לא לכתוב את אותו קוד פעמיים
+        private static BookingDto ToDto(Booking booking)
+        {
+            return new BookingDto
+            {
+                Id = booking.Id,
+                TripId = booking.TripId,
+                TripName = booking.Trip!.Name,
+                Destination = booking.Trip.Destination,
+                TripDate = booking.Trip.Date,
+                People = booking.People,
+                TotalPrice = booking.TotalPrice,
+                Status = booking.Status.ToString(),
+                CreatedAt = booking.CreatedAt
+            };
         }
     }
 }
