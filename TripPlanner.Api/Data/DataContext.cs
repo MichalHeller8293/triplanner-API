@@ -40,6 +40,16 @@ namespace TripPlanner.Api.Data
                .Property(b => b.Status)
                .HasConversion<string>()
                .HasMaxLength(20);
+
+            //trip
+            modelBuilder.Entity<Trip>().Property(t => t.Name).HasMaxLength(100);
+            modelBuilder.Entity<Trip>().Property(t => t.Destination).HasMaxLength(100);
+            modelBuilder.Entity<Trip>().Property(t => t.Description).HasMaxLength(1000);
+            modelBuilder.Entity<Trip>().Property(t => t.ImageUrl).HasMaxLength(500);
+            modelBuilder.Entity<Trip>().Property(t => t.Price).HasPrecision(10, 2);
+
+            //tag
+            modelBuilder.Entity<Tag>().Property(t => t.Name).HasMaxLength(50);
         }
     }
 }
