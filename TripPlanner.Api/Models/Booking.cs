@@ -9,5 +9,6 @@
         public DateTime CreatedAt { get; set; }
         public BookingStatus Status { get; set; }
         public User? User { get; set; }// המשתמש שביצע את ההזמנה
+        public Trip? Trip { get; set; }//הטיול שהוזמן
     }
 }

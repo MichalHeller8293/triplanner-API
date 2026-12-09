@@ -28,6 +28,7 @@ namespace TripPlanner.Api.Models
         public string? ImageUrl { get; set; }
 
         public ICollection<Tag> Tags { get; set; } = new List<Tag>();
+        public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
 
         public bool IsPast => Date < DateTime.Now;
         public DateTime EndDate => Date.AddDays(DurationDays);

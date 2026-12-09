@@ -8,6 +8,8 @@ namespace TripPlanner.Api.Data
         //טבלאות 
         public DbSet<Trip> Trips { get; set; }
         public DbSet<Tag> Tags { get; set; }
+        public DbSet<User> Users { get; set; }
+        public DbSet<Booking> Bookings { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
