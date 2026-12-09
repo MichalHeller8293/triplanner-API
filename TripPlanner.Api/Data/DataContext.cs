@@ -17,5 +17,16 @@ namespace TripPlanner.Api.Data
                 .UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=TripPlannerDb;Trusted_Connection=True;TrustServerCertificate=True")
                 .LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
         }
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<User>()
+                .HasIndex(u => u.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<User>()
+             .Property(u => u.Role)
+             .HasConversion<string>()
+             .HasMaxLength(20);
+        }
     }
 }
