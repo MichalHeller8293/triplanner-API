@@ -124,6 +124,27 @@ namespace TripPlanner.Api.Controllers
             return Ok(ToDto(user));
         }
 
+
+        //דוח: משתמשות לא פעילות
+        [HttpGet("inactive")]
+        [ProducesResponseType(StatusCodes.Status200OK)]   
+        public ActionResult<List<UserDto>> GetInactive()
+        {
+            // פותחים חיבור למסד
+            using var context = new DataContext();
+
+            var users = context.Users
+                .AsNoTracking()                     // רק קוראות
+                .Where(u => u.Role == UserRole.User // רק משתמשות רגילות
+                    && !u.Bookings.Any(b => b.Status == BookingStatus.Active)) // ואין להן אף הזמנה פעילה
+                .OrderBy(u => u.Name)               // מסודר לפי שם משתמש
+                .ToList();                          // רק כאן השאילתה נשלחת למסד
+
+            // הופכים כל משתמשת ל-DTO ומחזירים 200
+            var result = users.Select(u => ToDto(u)).ToList();
+            return Ok(result);
+        }
+
         // פונקציית עזר: הופכת משתמש (User) ל-UserDto
         // נשתמש בה גם בהתחברות ובשליפת משתמשים
         private static UserDto ToDto(User user)
