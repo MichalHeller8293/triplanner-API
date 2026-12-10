@@ -128,6 +128,30 @@ namespace TripPlanner.Api.Controllers
             return Ok(ToDto(trip));
         }
 
+        // GET: api/trips/available
+        [HttpGet("available")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public ActionResult<List<TripDto>> GetAvailable()
+        {
+            using var context = new DataContext();
+
+            var now = DateTime.Now;
+
+            var trips = context.Trips
+                .AsNoTracking()
+                .Where(t => t.Date > now)
+                .Where(t => t.MaxPeople - t.Bookings
+                    .Where(b => b.Status == BookingStatus.Active)
+                    .Sum(b => b.People) > 0)
+                .Include(t => t.Tags)
+                .Include(t => t.Bookings)
+                .OrderBy(t => t.Date)
+                .ThenBy(t => t.Id)
+                .ToList();
+
+            return Ok(trips.Select(ToDto).ToList());
+        }
+
         // POST api/<TripsController>
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
