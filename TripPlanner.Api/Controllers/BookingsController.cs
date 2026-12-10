@@ -10,6 +10,9 @@ namespace TripPlanner.Api.Controllers
     [ApiController]
     public class BookingsController : ControllerBase
     {
+        //אפשר לבטל הזמנה רק עד 3 ימים לפני הטיול
+        private const int CancellationDaysBeforeTrip = 3;
+
         // GET: api/bookings?userId=3
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -94,6 +97,47 @@ namespace TripPlanner.Api.Controllers
             context.SaveChanges();
 
             return StatusCode(StatusCodes.Status201Created, ToDto(booking));
+        }
+
+        //ביטול הזמנה
+        [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]         
+        [ProducesResponseType(StatusCodes.Status404NotFound)]  
+        [ProducesResponseType(StatusCodes.Status409Conflict)]  
+        public ActionResult<BookingDto> Cancel(int id)
+        {
+            using var context = new DataContext();
+
+            //מחפשים את ההזמנה
+            var booking = context.Bookings
+                .Include(b => b.Trip)
+                .FirstOrDefault(b => b.Id == id);
+
+            // אין הזמנה כזו - 404
+            if (booking == null)
+            {
+                return NotFound(new { message = "ההזמנה לא נמצאה" });
+            }
+
+            // ההזמנה כבר מבוטלת - 409
+            if (booking.Status == BookingStatus.Cancelled)
+            {
+                return Conflict(new { message = "ההזמנה כבר בוטלה" });
+            }
+
+            DateTime lastCancelDate = booking.Trip!.Date.AddDays(-CancellationDaysBeforeTrip);
+
+            // אם עכשיו כבר אחרי התאריך האחרון - 409
+            if (DateTime.Now > lastCancelDate)
+            {
+                return Conflict(new { message = $"אפשר לבטל רק עד {CancellationDaysBeforeTrip} ימים לפני הטיול" });
+            }
+
+            booking.Status = BookingStatus.Cancelled;
+            context.SaveChanges();     
+
+            // מחזירים 200 עם ההזמנה המעודכנת
+            return Ok(ToDto(booking));
         }
 
         // המרה מהזמנה ל-DTO. משמשת את כל הפעולות, כדי לא לכתוב את אותו קוד פעמיים
