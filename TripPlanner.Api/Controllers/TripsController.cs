@@ -15,18 +15,94 @@ namespace TripPlanner.Api.Controllers
         // GET: api/<TripsController>
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public ActionResult<List<TripDto>> Get()
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public ActionResult<TripPageDto> Get([FromQuery] TripQuery query)
         {
+            if (query.MinPrice != null && query.MaxPrice != null && query.MinPrice > query.MaxPrice)
+            {
+                return BadRequest(new { message = "מחיר מינימום לא יכול להיות גדול ממחיר מקסימום" });
+            }
+
+            if (query.FromDate != null && query.ToDate != null && query.FromDate > query.ToDate)
+            {
+                return BadRequest(new { message = "תאריך התחלה לא יכול להיות אחרי תאריך סיום" });
+            }
+
+            int page = query.Page < 1 ? 1 : query.Page;
+            int pageSize = query.PageSize < 1 ? 10 : query.PageSize;
+            if (pageSize > 50)
+            {
+                pageSize = 50;
+            }
+
             using var context = new DataContext();
 
-            var trips = context.Trips
-                .AsNoTracking()
+            // 1. סינון: בונים את השאילתה בשלבים, עוד לא הולכים למסד
+            IQueryable<Trip> trips = context.Trips.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(query.Destination))
+            {
+                string destination = query.Destination.Trim();
+                trips = trips.Where(t => t.Destination.Contains(destination));
+            }
+
+            if (query.MinPrice != null)
+            {
+                trips = trips.Where(t => t.Price >= query.MinPrice.Value);
+            }
+
+            if (query.MaxPrice != null)
+            {
+                trips = trips.Where(t => t.Price <= query.MaxPrice.Value);
+            }
+
+            if (query.FromDate != null)
+            {
+                trips = trips.Where(t => t.Date >= query.FromDate.Value);
+            }
+
+            if (query.ToDate != null)
+            {
+                trips = trips.Where(t => t.Date <= query.ToDate.Value);
+            }
+
+            // 2. ספירה: אחרי הסינון, לפני העימוד
+            int totalCount = trips.Count();
+
+            // 3. מיון: תמיד יש מיון, גם כשלא ביקשו, כדי שהעמודים יהיו יציבים
+            bool descending = query.SortDir.ToLower() == "desc";
+
+            if (query.SortBy.ToLower() == "price")
+            {
+                trips = descending
+                    ? trips.OrderByDescending(t => t.Price).ThenBy(t => t.Id)
+                    : trips.OrderBy(t => t.Price).ThenBy(t => t.Id);
+            }
+            else
+            {
+                trips = descending
+                    ? trips.OrderByDescending(t => t.Date).ThenBy(t => t.Id)
+                    : trips.OrderBy(t => t.Date).ThenBy(t => t.Id);
+            }
+
+            // 4. עימוד, ורק עכשיו הולכים למסד
+            var pageTrips = trips
                 .Include(t => t.Tags)
                 .Include(t => t.Bookings)
-                .OrderBy(t => t.Date)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToList();
 
-            return Ok(trips.Select(ToDto).ToList());
+            int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+
+            return Ok(new TripPageDto
+            {
+                Items = pageTrips.Select(ToDto).ToList(),
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize,
+                TotalPages = totalPages
+            });
         }
 
         // GET api/<TripsController>/5
@@ -46,7 +122,7 @@ namespace TripPlanner.Api.Controllers
             
             if (trip == null)
             {
-                return NotFound(new { message = "הטיול לא נמצאה" });
+                return NotFound(new { message = "הטיול לא נמצא" });
             }
 
             return Ok(ToDto(trip));
