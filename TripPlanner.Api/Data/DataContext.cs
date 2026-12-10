@@ -116,6 +116,33 @@ namespace TripPlanner.Api.Data
                 new User { Id = 3, Name = "noa", FirstName = "נועה", LastName = "לוי", PasswordHash = SeedPasswordHash, Role = UserRole.User },
                 new User { Id = 4, Name = "yael", FirstName = "יעל", LastName = "מזרחי", PasswordHash = SeedPasswordHash, Role = UserRole.User }
             );
+
+        }
+
+             // Seed של הזמנות. כל הזמנה נבחרה כדי לבדוק משהו מסוים
+             // yael (משתמשת 4) בכוונה בלי הזמנות - בשביל הדוח users/inactive
+        private static void SeedBookings(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Booking>().HasData(
+                // 1. dana - גליל, 2 אנשים. חוסמת עדכון ומחיקה של טיול 1
+                new Booking { Id = 1, UserId = 2, TripId = 1, People = 2, CreatedAt = new DateTime(2026, 11, 20, 10, 0, 0), Status = BookingStatus.Active },
+
+                // 2. dana - אילת, 6 אנשים. הזמנת קבוצה: בודקת את הנחת ה-10%
+                new Booking { Id = 2, UserId = 2, TripId = 6, People = 6, CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0), Status = BookingStatus.Active },
+
+                // 3. dana - הנגב, טיול שכבר היה. בשביל דוח ההיסטוריה
+                new Booking { Id = 3, UserId = 2, TripId = 12, People = 2, CreatedAt = new DateTime(2026, 5, 10, 9, 0, 0), Status = BookingStatus.Active },
+
+                // 4. noa - גליל, 3 אנשים. עוד הזמנה לאותו יעד - בשביל הדוח עם GroupBy
+                new Booking { Id = 4, UserId = 3, TripId = 1, People = 3, CreatedAt = new DateTime(2026, 11, 22, 18, 0, 0), Status = BookingStatus.Active },
+
+                // 5. noa - ראש הנקרה (MaxPeople = 4), 3 אנשים. נשאר מקום אחד בלבד - לבדיקת הקיבולת
+                new Booking { Id = 5, UserId = 3, TripId = 11, People = 3, CreatedAt = new DateTime(2026, 12, 1, 14, 0, 0), Status = BookingStatus.Active },
+
+                // 6. noa - מדבר יהודה, מבוטלת. לא נספרת בקיבולת ובדוחות,
+                //    PUT לטיול 2 מותר, אבל DELETE נחסם, ו-noa יכולה להירשם שוב
+                new Booking { Id = 6, UserId = 3, TripId = 2, People = 2, CreatedAt = new DateTime(2026, 11, 28, 11, 0, 0), Status = BookingStatus.Cancelled }
+            );
         }
     }
-}
+    }
