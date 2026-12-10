@@ -50,6 +50,53 @@ namespace TripPlanner.Api.Data
 
             //tag
             modelBuilder.Entity<Tag>().Property(t => t.Name).HasMaxLength(50);
+
+            SeedTripsAndTags(modelBuilder);
+        }
+
+        private static void SeedTripsAndTags(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Tag>().HasData(
+                new Tag { Id = 1, Name = "משפחתי" },
+                new Tag { Id = 2, Name = "קל" },
+                new Tag { Id = 3, Name = "קשה" },
+                new Tag { Id = 4, Name = "נגיש" },
+                new Tag { Id = 5, Name = "טבע" },
+                new Tag { Id = 6, Name = "תרבות" }
+            );
+
+            modelBuilder.Entity<Trip>().HasData(
+                new Trip { Id = 1, Name = "טיול משפחתי בגליל", Destination = "גליל עליון", Date = new DateTime(2027, 3, 15, 8, 0, 0), DurationDays = 3, Price = 450m, MaxPeople = 30 },
+                new Trip { Id = 2, Name = "מסע במדבר יהודה", Destination = "מדבר יהודה", Date = new DateTime(2027, 3, 22, 7, 0, 0), DurationDays = 2, Price = 600m, MaxPeople = 20 },
+                new Trip { Id = 3, Name = "סיור בירושלים העתיקה", Destination = "ירושלים", Date = new DateTime(2027, 4, 2, 9, 0, 0), DurationDays = 1, Price = 250m, MaxPeople = 40 },
+                new Trip { Id = 4, Name = "שביל ישראל בכרמל", Destination = "כרמל", Date = new DateTime(2027, 4, 10, 7, 0, 0), DurationDays = 1, Price = 180m, MaxPeople = 25 },
+                new Trip { Id = 5, Name = "קיץ בכנרת", Destination = "כנרת", Date = new DateTime(2027, 7, 5, 8, 0, 0), DurationDays = 2, Price = 520m, MaxPeople = 35 },
+                new Trip { Id = 6, Name = "אילת והים האדום", Destination = "אילת", Date = new DateTime(2027, 5, 12, 8, 0, 0), DurationDays = 4, Price = 1400m, MaxPeople = 50 },
+                new Trip { Id = 7, Name = "מסלולי הגולן", Destination = "גולן", Date = new DateTime(2027, 5, 20, 7, 0, 0), DurationDays = 2, Price = 700m, MaxPeople = 20 },
+                new Trip { Id = 8, Name = "תל אביב: אמנות ותרבות", Destination = "תל אביב", Date = new DateTime(2027, 6, 3, 10, 0, 0), DurationDays = 1, Price = 300m, MaxPeople = 30 },
+                new Trip { Id = 9, Name = "טיול נגיש בעין גדי", Destination = "עין גדי", Date = new DateTime(2027, 6, 18, 8, 0, 0), DurationDays = 1, Price = 220m, MaxPeople = 25 },
+                new Trip { Id = 10, Name = "ים המלח וספא", Destination = "ים המלח", Date = new DateTime(2027, 8, 9, 9, 0, 0), DurationDays = 2, Price = 800m, MaxPeople = 40 },
+                new Trip { Id = 11, Name = "טיול קטן בראש הנקרה", Destination = "ראש הנקרה", Date = new DateTime(2027, 9, 1, 9, 0, 0), DurationDays = 1, Price = 400m, MaxPeople = 4 },
+                new Trip { Id = 12, Name = "טיול בנגב (עבר)", Destination = "הנגב", Date = new DateTime(2026, 6, 15, 7, 0, 0), DurationDays = 3, Price = 550m, MaxPeople = 30 }
+            );
+
+            modelBuilder.Entity<Trip>()
+                .HasMany(t => t.Tags)
+                .WithMany(t => t.Trips)
+                .UsingEntity(j => j.HasData(
+                    new { TripsId = 1, TagsId = 1 }, new { TripsId = 1, TagsId = 2 }, new { TripsId = 1, TagsId = 5 },
+                    new { TripsId = 2, TagsId = 3 }, new { TripsId = 2, TagsId = 5 },
+                    new { TripsId = 3, TagsId = 4 }, new { TripsId = 3, TagsId = 6 },
+                    new { TripsId = 4, TagsId = 3 }, new { TripsId = 4, TagsId = 5 },
+                    new { TripsId = 5, TagsId = 1 }, new { TripsId = 5, TagsId = 2 },
+                    new { TripsId = 6, TagsId = 1 }, new { TripsId = 6, TagsId = 2 },
+                    new { TripsId = 7, TagsId = 3 }, new { TripsId = 7, TagsId = 5 },
+                    new { TripsId = 8, TagsId = 4 }, new { TripsId = 8, TagsId = 6 },
+                    new { TripsId = 9, TagsId = 2 }, new { TripsId = 9, TagsId = 4 }, new { TripsId = 9, TagsId = 5 },
+                    new { TripsId = 10, TagsId = 1 }, new { TripsId = 10, TagsId = 2 },
+                    new { TripsId = 11, TagsId = 2 },
+                    new { TripsId = 12, TagsId = 3 }, new { TripsId = 12, TagsId = 5 }
+                ));
         }
     }
 }
