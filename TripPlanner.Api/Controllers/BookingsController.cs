@@ -62,11 +62,25 @@ namespace TripPlanner.Api.Controllers
             }
 
             //אי אפשר להרשם לטיול שכבר עבר
-            if (Trip.IsPast)
+            if (trip.IsPast)
             {
                 return Conflict(new { message = "אי אפשר להרשם לטיול שכבר עבר" });
             }
 
+            //אי אפשר להרשם להרשם לטיול אם אין מספיק מקומות פנויים
+            int registeredPeople = context.Bookings
+                .Where(b => b.TripId == trip.Id && b.Status == BookingStatus.Active)
+                .Sum(b => b.People);
+
+            //כמה מקומות נשארו
+            int availableSeats = trip.MaxPeople - registeredPeople;
+
+            if (dto.People > availableSeats)
+            {
+                return Conflict(new
+                { message = $"נשארו רק {availableSeats} מקומות פנויים בטיול" });
+
+            }
             var booking = new Booking
             {
                 UserId = dto.UserId,
