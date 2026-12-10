@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TripPlanner.Api.Data;             
 using TripPlanner.Api.Dtos;             
 using TripPlanner.Api.Models;            
@@ -50,6 +51,33 @@ namespace TripPlanner.Api.Controllers
 
             // 
             return StatusCode(StatusCodes.Status201Created, ToDto(user));
+        }
+
+
+
+        // התחברות
+        // הכתובת: POST api/login
+        [HttpPost("/api/login")]
+        [ProducesResponseType(StatusCodes.Status200OK)]             
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]     
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]   
+        public ActionResult<UserDto> Login([FromBody] LoginDto dto)
+        {
+            // פותחים חיבור למסד
+            using var context = new DataContext();
+
+            //  מחפשים משתמש עם השם הזה
+            var user = context.Users
+                .AsNoTracking()
+                .FirstOrDefault(u => u.Name == dto.Name);
+
+            //בודקים: יש משתמש? והסיסמה נכונה
+            if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
+            {
+                return Unauthorized(new { message = "שם משתמש או סיסמה שגויים" });
+            }
+
+            return Ok(ToDto(user));
         }
 
         // פונקציית עזר: הופכת משתמש (User) ל-UserDto

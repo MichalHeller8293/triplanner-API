@@ -2,7 +2,7 @@
 
 namespace TripPlanner.Api.Dtos
 {
-    public class LogindTO
+    public class LoginDto
     {
         [Required]
         [MaxLength(50)]
