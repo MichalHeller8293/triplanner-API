@@ -61,6 +61,12 @@ namespace TripPlanner.Api.Controllers
                 return Conflict(new { message = "את כבר רשומה לטיול הזה" });
             }
 
+            //אי אפשר להרשם לטיול שכבר עבר
+            if (Trip.IsPast)
+            {
+                return Conflict(new { message = "אי אפשר להרשם לטיול שכבר עבר" });
+            }
+
             var booking = new Booking
             {
                 UserId = dto.UserId,
