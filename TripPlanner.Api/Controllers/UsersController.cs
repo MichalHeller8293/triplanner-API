@@ -80,6 +80,50 @@ namespace TripPlanner.Api.Controllers
             return Ok(ToDto(user));
         }
 
+        // כל המשתמשים
+        // הכתובת: GET api/users
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]  
+        public ActionResult<List<UserDto>> GetAll()
+        // אין פרמטרים: לא צריך שום מידע מהבקשה כדי להחזיר את כולם
+        {
+            // פותחים חיבור למסד
+            using var context = new DataContext();
+
+            // מביאים את כל המשתמשים.
+            var users = context.Users
+                .AsNoTracking()
+                .ToList();
+
+            // הופכים כל משתמש ל-DTO ומחזירים 200
+            var result = users.Select(u => ToDto(u)).ToList();
+            return Ok(result);
+        }
+
+        // משתמש אחד לפי מספר
+        // הכתובת: GET api/users/3
+        [HttpGet("{id}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]         // תיעוד: 200 - נמצא
+        [ProducesResponseType(StatusCodes.Status404NotFound)]   // תיעוד: 404 - אין משתמש כזה
+        public ActionResult<UserDto> GetById(int id)
+        {
+            // פותחים חיבור למסד
+            using var context = new DataContext();
+
+            var user = context.Users
+                .AsNoTracking()
+                .FirstOrDefault(u => u.Id == id);
+
+            // אם לא נמצא - 404
+            if (user == null)
+            {
+                return NotFound(new { message = "המשתמש לא נמצא" });
+            }
+
+            // נמצא - מחזירים 200 עם ה-DTO
+            return Ok(ToDto(user));
+        }
+
         // פונקציית עזר: הופכת משתמש (User) ל-UserDto
         // נשתמש בה גם בהתחברות ובשליפת משתמשים
         private static UserDto ToDto(User user)
