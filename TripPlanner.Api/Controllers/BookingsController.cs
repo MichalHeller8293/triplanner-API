@@ -33,6 +33,7 @@ namespace TripPlanner.Api.Controllers
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public ActionResult<BookingDto> Create([FromBody] BookingCreateDto dto)
         {
             using var context = new DataContext();
@@ -47,6 +48,17 @@ namespace TripPlanner.Api.Controllers
             if (trip == null)
             {
                 return NotFound(new { message = "הטיול לא נמצא" });
+            }
+
+            //חוק שאי אפשר להרשם פעמיים לאותו טיול
+            bool alreadyBooked = context.Bookings.Any(b =>
+                b.UserId == dto.UserId &&
+                b.TripId == dto.TripId &&
+                b.Status == BookingStatus.Active);
+            if (alreadyBooked)
+            {
+                // 409 = התנגשות: יש כבר הזמנה פעילה כזו
+                return Conflict(new { message = "את כבר רשומה לטיול הזה" });
             }
 
             var booking = new Booking
