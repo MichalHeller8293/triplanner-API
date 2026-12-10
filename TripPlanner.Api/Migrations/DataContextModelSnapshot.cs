@@ -35,6 +35,133 @@ namespace TripPlanner.Api.Migrations
                     b.HasIndex("TripsId");
 
                     b.ToTable("TagTrip");
+
+                    b.HasData(
+                        new
+                        {
+                            TagsId = 1,
+                            TripsId = 1
+                        },
+                        new
+                        {
+                            TagsId = 2,
+                            TripsId = 1
+                        },
+                        new
+                        {
+                            TagsId = 5,
+                            TripsId = 1
+                        },
+                        new
+                        {
+                            TagsId = 3,
+                            TripsId = 2
+                        },
+                        new
+                        {
+                            TagsId = 5,
+                            TripsId = 2
+                        },
+                        new
+                        {
+                            TagsId = 4,
+                            TripsId = 3
+                        },
+                        new
+                        {
+                            TagsId = 6,
+                            TripsId = 3
+                        },
+                        new
+                        {
+                            TagsId = 3,
+                            TripsId = 4
+                        },
+                        new
+                        {
+                            TagsId = 5,
+                            TripsId = 4
+                        },
+                        new
+                        {
+                            TagsId = 1,
+                            TripsId = 5
+                        },
+                        new
+                        {
+                            TagsId = 2,
+                            TripsId = 5
+                        },
+                        new
+                        {
+                            TagsId = 1,
+                            TripsId = 6
+                        },
+                        new
+                        {
+                            TagsId = 2,
+                            TripsId = 6
+                        },
+                        new
+                        {
+                            TagsId = 3,
+                            TripsId = 7
+                        },
+                        new
+                        {
+                            TagsId = 5,
+                            TripsId = 7
+                        },
+                        new
+                        {
+                            TagsId = 4,
+                            TripsId = 8
+                        },
+                        new
+                        {
+                            TagsId = 6,
+                            TripsId = 8
+                        },
+                        new
+                        {
+                            TagsId = 2,
+                            TripsId = 9
+                        },
+                        new
+                        {
+                            TagsId = 4,
+                            TripsId = 9
+                        },
+                        new
+                        {
+                            TagsId = 5,
+                            TripsId = 9
+                        },
+                        new
+                        {
+                            TagsId = 1,
+                            TripsId = 10
+                        },
+                        new
+                        {
+                            TagsId = 2,
+                            TripsId = 10
+                        },
+                        new
+                        {
+                            TagsId = 2,
+                            TripsId = 11
+                        },
+                        new
+                        {
+                            TagsId = 3,
+                            TripsId = 12
+                        },
+                        new
+                        {
+                            TagsId = 5,
+                            TripsId = 12
+                        });
                 });
 
             modelBuilder.Entity("TripPlanner.Api.Models.Booking", b =>
@@ -69,6 +196,62 @@ namespace TripPlanner.Api.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Bookings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 11, 20, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            People = 2,
+                            Status = "Active",
+                            TripId = 1,
+                            UserId = 2
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            People = 6,
+                            Status = "Active",
+                            TripId = 6,
+                            UserId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 5, 10, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            People = 2,
+                            Status = "Active",
+                            TripId = 12,
+                            UserId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 11, 22, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            People = 3,
+                            Status = "Active",
+                            TripId = 1,
+                            UserId = 3
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTime(2026, 12, 1, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            People = 3,
+                            Status = "Active",
+                            TripId = 11,
+                            UserId = 3
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAt = new DateTime(2026, 11, 28, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            People = 2,
+                            Status = "Cancelled",
+                            TripId = 2,
+                            UserId = 3
+                        });
                 });
 
             modelBuilder.Entity("TripPlanner.Api.Models.Tag", b =>
@@ -87,6 +270,38 @@ namespace TripPlanner.Api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Tags");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "משפחתי"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "קל"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "קשה"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "נגיש"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "טבע"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "תרבות"
+                        });
                 });
 
             modelBuilder.Entity("TripPlanner.Api.Models.Trip", b =>
@@ -131,6 +346,128 @@ namespace TripPlanner.Api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Trips");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Date = new DateTime(2027, 3, 15, 8, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "גליל עליון",
+                            DurationDays = 3,
+                            MaxPeople = 30,
+                            Name = "טיול משפחתי בגליל",
+                            Price = 450m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Date = new DateTime(2027, 3, 22, 7, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "מדבר יהודה",
+                            DurationDays = 2,
+                            MaxPeople = 20,
+                            Name = "מסע במדבר יהודה",
+                            Price = 600m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Date = new DateTime(2027, 4, 2, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "ירושלים",
+                            DurationDays = 1,
+                            MaxPeople = 40,
+                            Name = "סיור בירושלים העתיקה",
+                            Price = 250m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Date = new DateTime(2027, 4, 10, 7, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "כרמל",
+                            DurationDays = 1,
+                            MaxPeople = 25,
+                            Name = "שביל ישראל בכרמל",
+                            Price = 180m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Date = new DateTime(2027, 7, 5, 8, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "כנרת",
+                            DurationDays = 2,
+                            MaxPeople = 35,
+                            Name = "קיץ בכנרת",
+                            Price = 520m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Date = new DateTime(2027, 5, 12, 8, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "אילת",
+                            DurationDays = 4,
+                            MaxPeople = 50,
+                            Name = "אילת והים האדום",
+                            Price = 1400m
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Date = new DateTime(2027, 5, 20, 7, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "גולן",
+                            DurationDays = 2,
+                            MaxPeople = 20,
+                            Name = "מסלולי הגולן",
+                            Price = 700m
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Date = new DateTime(2027, 6, 3, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "תל אביב",
+                            DurationDays = 1,
+                            MaxPeople = 30,
+                            Name = "תל אביב: אמנות ותרבות",
+                            Price = 300m
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Date = new DateTime(2027, 6, 18, 8, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "עין גדי",
+                            DurationDays = 1,
+                            MaxPeople = 25,
+                            Name = "טיול נגיש בעין גדי",
+                            Price = 220m
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Date = new DateTime(2027, 8, 9, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "ים המלח",
+                            DurationDays = 2,
+                            MaxPeople = 40,
+                            Name = "ים המלח וספא",
+                            Price = 800m
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Date = new DateTime(2027, 9, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "ראש הנקרה",
+                            DurationDays = 1,
+                            MaxPeople = 4,
+                            Name = "טיול קטן בראש הנקרה",
+                            Price = 400m
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Date = new DateTime(2026, 6, 15, 7, 0, 0, 0, DateTimeKind.Unspecified),
+                            Destination = "הנגב",
+                            DurationDays = 3,
+                            MaxPeople = 30,
+                            Name = "טיול בנגב (עבר)",
+                            Price = 550m
+                        });
                 });
 
             modelBuilder.Entity("TripPlanner.Api.Models.User", b =>
@@ -172,6 +509,44 @@ namespace TripPlanner.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FirstName = "מנהלת",
+                            LastName = "המערכת",
+                            Name = "admin",
+                            PasswordHash = "$2a$11$oaPJ65w7vYCSdSRyB21My.iqtflVyxWNF2QOBDqTDxthKUSygTI2y",
+                            Role = "Admin"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FirstName = "דנה",
+                            LastName = "כהן",
+                            Name = "dana",
+                            PasswordHash = "$2a$11$oaPJ65w7vYCSdSRyB21My.iqtflVyxWNF2QOBDqTDxthKUSygTI2y",
+                            Role = "User"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            FirstName = "נועה",
+                            LastName = "לוי",
+                            Name = "noa",
+                            PasswordHash = "$2a$11$oaPJ65w7vYCSdSRyB21My.iqtflVyxWNF2QOBDqTDxthKUSygTI2y",
+                            Role = "User"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            FirstName = "יעל",
+                            LastName = "מזרחי",
+                            Name = "yael",
+                            PasswordHash = "$2a$11$oaPJ65w7vYCSdSRyB21My.iqtflVyxWNF2QOBDqTDxthKUSygTI2y",
+                            Role = "User"
+                        });
                 });
 
             modelBuilder.Entity("TagTrip", b =>

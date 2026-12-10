@@ -56,6 +56,7 @@ namespace TripPlanner.Api.Data
 
             SeedTripsAndTags(modelBuilder);
             SeedUsers(modelBuilder);
+            SeedBookings(modelBuilder);
         }
 
         private static void SeedTripsAndTags(ModelBuilder modelBuilder)
