@@ -158,8 +158,19 @@ namespace TripPlanner.Api.Controllers
                 Tags = tags
             };
 
-            context.Trips.Add(trip);
-            context.SaveChanges();
+            //טרנזקציה: אם משהו משתבש, לא נשמור את הטיול במסד
+            using var transaction = context.Database.BeginTransaction();
+            try
+            {
+                context.Trips.Add(trip);
+                context.SaveChanges();
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
 
             return StatusCode(201, ToDto(trip));
         }
