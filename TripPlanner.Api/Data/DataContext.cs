@@ -11,6 +11,9 @@ namespace TripPlanner.Api.Data
         public DbSet<User> Users { get; set; }
         public DbSet<Booking> Bookings { get; set; }
 
+        // hash קבוע של הסיסמה "Pass123" - משותף לכל משתמשות ה-Seed
+        // נוצר פעם אחת עם BCrypt. לא קוראים כאן ל-HashPassword, כי היא נותנת ערך אחר בכל הרצה
+        private const string SeedPasswordHash = "$2a$11$oaPJ65w7vYCSdSRyB21My.iqtflVyxWNF2QOBDqTDxthKUSygTI2y";
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder
@@ -52,6 +55,7 @@ namespace TripPlanner.Api.Data
             modelBuilder.Entity<Tag>().Property(t => t.Name).HasMaxLength(50);
 
             SeedTripsAndTags(modelBuilder);
+            SeedUsers(modelBuilder);
         }
 
         private static void SeedTripsAndTags(ModelBuilder modelBuilder)
@@ -97,6 +101,21 @@ namespace TripPlanner.Api.Data
                     new { TripsId = 11, TagsId = 2 },
                     new { TripsId = 12, TagsId = 3 }, new { TripsId = 12, TagsId = 5 }
                 ));
+        }
+
+        // Seed של משתמשות: מנהלת אחת ושלוש משתמשות רגילות
+        // לכולן אותה סיסמה: Pass123
+        private static void SeedUsers(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<User>().HasData(
+                // משתמשת 1 - המנהלת. הדרך היחידה ליצור Admin, כי בהרשמה תמיד נוצר User
+                new User { Id = 1, Name = "admin", FirstName = "מנהלת", LastName = "המערכת", PasswordHash = SeedPasswordHash, Role = UserRole.Admin },
+
+                // משתמשות רגילות
+                new User { Id = 2, Name = "dana", FirstName = "דנה", LastName = "כהן", PasswordHash = SeedPasswordHash, Role = UserRole.User },
+                new User { Id = 3, Name = "noa", FirstName = "נועה", LastName = "לוי", PasswordHash = SeedPasswordHash, Role = UserRole.User },
+                new User { Id = 4, Name = "yael", FirstName = "יעל", LastName = "מזרחי", PasswordHash = SeedPasswordHash, Role = UserRole.User }
+            );
         }
     }
 }
