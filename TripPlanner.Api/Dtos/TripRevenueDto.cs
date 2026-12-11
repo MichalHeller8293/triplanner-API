@@ -7,5 +7,7 @@
         public string Destination { get; set; } = string.Empty;
         public int RegisteredPeople { get; set; }
         public decimal Revenue { get; set; }
+        public decimal NetRevenue { get; set; }
+
     }
 }

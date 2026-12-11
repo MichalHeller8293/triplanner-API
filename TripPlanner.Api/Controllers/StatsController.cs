@@ -90,7 +90,11 @@ namespace TripPlanner.Api.Controllers
            Name = g.Key.Name,
            Destination = g.Key.Destination,
            RegisteredPeople = g.Sum(b => b.People),
-           Revenue = g.Sum(b => b.People * b.Trip!.Price)
+           Revenue = g.Sum(b => b.People * b.Trip!.Price),
+           NetRevenue = g.Sum
+           (b => b.People >= 5
+           ? b.People * b.Trip!.Price * 0.9m
+           : b.People * b.Trip!.Price)
        })
        .OrderByDescending(r => r.Revenue)
        .ThenBy(r => r.TripId)
