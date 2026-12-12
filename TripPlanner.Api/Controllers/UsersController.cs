@@ -145,6 +145,50 @@ namespace TripPlanner.Api.Controllers
             return Ok(result);
         }
 
+
+        // דוח: היסטוריית ההזמנות של משתמשת
+        [HttpGet("{id}/history")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult<UserHistoryDto> GetHistory(int id)
+        {
+            using var context = new DataContext();
+
+            // שלוש רמות: המשתמשת -> ההזמנות שלה -> הטיול של כל הזמנה
+            var user = context.Users
+                .AsNoTracking()
+                .Include(u => u.Bookings)
+                .ThenInclude(b => b.Trip)
+                .FirstOrDefault(u => u.Id == id);
+
+            if (user == null)
+            {
+                return NotFound(new { message = "המשתמש לא נמצא" });
+            }
+
+            // לסיכומים - רק ההזמנות הפעילות
+            var activeBookings = user.Bookings
+                .Where(b => b.Status == BookingStatus.Active)
+                .ToList();
+
+            var history = new UserHistoryDto
+            {
+                UserId = user.Id,
+                FullName = user.FullName,
+                ActiveBookings = activeBookings.Count,
+                TotalPeople = activeBookings.Sum(b => b.People),
+                TotalSpent = activeBookings.Sum(b => b.TotalPrice),
+
+                // כל ההזמנות, מהטיול המאוחר למוקדם
+                Bookings = user.Bookings
+                    .OrderByDescending(b => b.Trip!.Date)
+                    .Select(b => BookingsController.ToDto(b))
+                    .ToList()
+            };
+
+            return Ok(history);
+        }
+
         // פונקציית עזר: הופכת משתמש (User) ל-UserDto
         // נשתמש בה גם בהתחברות ובשליפת משתמשים
         private static UserDto ToDto(User user)

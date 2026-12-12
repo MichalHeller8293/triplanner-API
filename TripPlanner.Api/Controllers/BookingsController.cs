@@ -141,7 +141,7 @@ namespace TripPlanner.Api.Controllers
         }
 
         // המרה מהזמנה ל-DTO. משמשת את כל הפעולות, כדי לא לכתוב את אותו קוד פעמיים
-        private static BookingDto ToDto(Booking booking)
+        public static BookingDto ToDto(Booking booking)
         {
             return new BookingDto
             {
