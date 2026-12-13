@@ -7,17 +7,19 @@ using TripPlanner.Api.Models;
 
 namespace TripPlanner.Api.Controllers
 {
+    // בקר לניהול תגיות של טיולים
     [Route("api/[controller]")]
     [ApiController]
     public class TagsController : ControllerBase
     {
-        // GET: api/<TagsController>
+        // GET: api/tags - החזרת כל התגיות לפי סדר אלפביתי
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public ActionResult<List<TagDto>> Get()
         {
             using var context = new DataContext();
 
+            // מחזירים DTO בלבד כדי לא לחשוף את ישות מסד הנתונים
             var tags = context.Tags
             .OrderBy(t => t.Name)
             .Select(t => new TagDto 
@@ -30,7 +32,7 @@ namespace TripPlanner.Api.Controllers
             return Ok(tags);
         }
 
-        // GET api/<TagsController>/5
+        // GET: api/tags/5 - החזרת תגית לפי מזהה
         [HttpGet("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -38,6 +40,7 @@ namespace TripPlanner.Api.Controllers
         {
             using var context = new DataContext();
 
+            // מחפשים את התגית ומחזירים 404 אם היא לא קיימת
             var tag = context.Tags.FirstOrDefault(t => t.Id == id);
             if (tag == null)
             {
@@ -48,7 +51,7 @@ namespace TripPlanner.Api.Controllers
             return Ok(result);
         }
 
-        // POST api/<TagsController>
+        // POST: api/tags - יצירת תגית חדשה
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -57,6 +60,7 @@ namespace TripPlanner.Api.Controllers
         {
             using var context = new DataContext();
 
+            // מנקים רווחים ומוודאים שאין תגית עם אותו שם
             string name = dto.Name.Trim();
 
             bool exists = context.Tags.Any(t => t.Name == name);
@@ -74,7 +78,7 @@ namespace TripPlanner.Api.Controllers
             return StatusCode(StatusCodes.Status201Created, result);
 
         }
-        // DELETE api/<TagsController>/5
+        // DELETE: api/tags/5 - מחיקת תגית
         [HttpDelete("{id}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -82,6 +86,7 @@ namespace TripPlanner.Api.Controllers
         {
             using var context = new DataContext();
 
+            // מחפשים את התגית לפני המחיקה
             var tag = context.Tags.FirstOrDefault(t => t.Id == id);
             if(tag == null)
             {

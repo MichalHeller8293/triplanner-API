@@ -6,22 +6,23 @@ using TripPlanner.Api.Models;
 
 namespace TripPlanner.Api.Controllers
 {
-    //דוח - כמה אנשים נרשמו לכל יעד
+    // בקר הדוחות הסטטיסטיים של המערכת
     [Route("api/[controller]")]
     [ApiController]
     public class StatsController : ControllerBase
     {
-        // GET: api/stats/destinations
+        // GET: api/stats/destinations - מספר ההזמנות והנרשמים לפי יעד
         [HttpGet("destinations")]
         [ProducesResponseType(StatusCodes.Status200OK)]
 
         public ActionResult<List<DestinationStatDto>> GetDestinations()
         {
+            // פותחים חיבור למסד ומפיקים את הדוח רק מהזמנות פעילות
             using var context = new DataContext();
 
             var stats = context.Bookings
             .AsNoTracking()
-            //רק הזמנות פעילות נכללות בדוח
+            // רק הזמנות פעילות נכללות בדוח
             .Where(b => b.Status == BookingStatus.Active)
             .GroupBy(b => b.Trip!.Destination)
             .Select(g => new DestinationStatDto
@@ -37,11 +38,12 @@ namespace TripPlanner.Api.Controllers
             return Ok(stats);
         }
 
-        // GET: api/stats/top-trips?n=5
+        // GET: api/stats/top-trips?n=5 - הטיולים עם מספר הנרשמים הגבוה ביותר
         [HttpGet("top-trips")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public ActionResult<List<TopTripDto>> GetTopTrips([FromQuery] int n = 5)
         {
+            // מגבילים את מספר התוצאות כדי למנוע בקשה גדולה מדי
             if (n < 1)
             {
                 n = 5;
@@ -53,6 +55,7 @@ namespace TripPlanner.Api.Controllers
 
             using var context = new DataContext();
 
+            // מחשבים את מספר הנרשמים רק מהזמנות פעילות ומחזירים את הטיולים המובילים
             var top = context.Trips
                 .AsNoTracking()
                 .Select(t => new TopTripDto
@@ -73,13 +76,14 @@ namespace TripPlanner.Api.Controllers
             return Ok(top);
         }
 
-        // GET: api/stats/revenue
+        // GET: api/stats/revenue - הכנסות ברוטו ונטו לכל טיול
         [HttpGet("revenue")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public ActionResult<List<TripRevenueDto>> GetRevenue()
         {
             using var context = new DataContext();
 
+            // ההכנסות מחושבות רק מהזמנות פעילות; לקבוצה של 5 אנשים ומעלה ניתנת הנחה
             var revenue = context.Bookings
        .AsNoTracking()
        .Where(b => b.Status == BookingStatus.Active)
